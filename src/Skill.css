@@ -1,85 +1,11 @@
-.hr{
-    box-sizing: content-box;
-    height: 0px;
-    overflow: visible;
-    border: solid 2px;
-    border-radius: 10px;
-    opacity: 1;
-    margin: 0.5vh auto;
-    width: 275px;
-}
-
-.grid-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    margin-top: 2%;
-    width: 80%;
-    margin: 0 auto;
-  }
-  
-@media (max-width: 1470px) {
-  .grid-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
+.skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
+.skill-card { padding: 1.5rem; border-radius: 12px; background: var(--card); color: white; }
+.skill-card h3 { padding-bottom: 0.6rem; border-bottom: 2px solid #ccc; font-size: 1.5rem; font-weight: 500; text-align: center; }
+.skill-card ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1.5rem 1rem; margin-top: 1.5rem; list-style: none; }
+.skill-card li { display: grid; justify-items: center; align-content: start; gap: 0.5rem; font-size: 0.98rem; line-height: 1.3; text-align: center; }
+.skill-card li svg { height: 2.6rem; width: auto; max-width: 3.2rem; }
+.skill-card li img { height: 2.6rem; width: auto; }
 @media (max-width: 767px) {
-
-  .s-title{
-    font-size: calc(1.3rem + .6vw) !important;
-  }
-
-  .grid-container {
-    grid-template-columns: 1fr;
-  }
-
-  .skill > h3{
-    font-size: calc(1.3rem + .6vw);
-    font-weight: 500;
-  }
-
-  .skill > hr{
-    box-sizing: border-box;
-    height: 0px;
-    border: solid 2px;
-    border-radius: 10px;
-    opacity: 1;
-    margin: 0.5vh auto;
-    width: 130px;
-  }
-
-  .skill-box{
-    grid-template-columns: repeat(2, 1fr) !important;
-    font-size: 1rem !important;
-  }
-
-  .skill-cat{
-    font-size: 24px !important;
-    text-align: center;
-  }
-
-  .skill > .fa-3x {
-    font-size: 5vh;
-  }
-
-  .name-skill{
-    font-size: 20px !important;
-  }
-  
-  .skill-icon{
-    width: 44px !important;
-    height: 44px !important;
-  }
-}
-
-@media (max-width: 425px) {
-  
-  .grid-container{
-    width: 90% !important;
-  }
-
-  .hr{
-    width: 125px;
-  }
+  .skill-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .skill-card { padding: 1.25rem 1rem; }
 }
