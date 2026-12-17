@@ -1,23 +1,16 @@
 import { useState, useEffect } from 'react';
 
-function useTime() {
-  const [time, setTime] = useState(() => new Date());
+// Thème clair de 8 h à 17 h 59, sombre le reste du temps
+const themeNow = () => {
+  const hours = new Date().getHours();
+  return hours >= 8 && hours <= 17 ? 'day' : 'night';
+};
+
+export default function useDayNight() {
+  const [theme, setTheme] = useState(themeNow);
   useEffect(() => {
-    const id = setInterval(() => {
-      setTime(new Date());
-    }, 1000);
+    const id = setInterval(() => setTheme(themeNow()), 60000);
     return () => clearInterval(id);
   }, []);
-  return time;
+  return theme;
 }
-
-// Hook personnalisé qui retourne seulement className
-function useClassName() {
-  const time = useTime();
-  const hours = time.getHours();
-  return hours >= 8 && hours <= 17 ? 'day' : 'night';
-}
-
-export default useClassName;
-
- 

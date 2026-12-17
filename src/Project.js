@@ -1,194 +1,113 @@
+import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark, faGlobe } from '@fortawesome/free-solid-svg-icons';
-import { Typography, Box, CardMedia } from '@mui/material';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { useState } from 'react';
-import Projet from './projet.json';
+import Title from './Title';
+import { projects } from './content';
+import { useLang } from './LangContext';
 import './Project.css';
 
-function Project({ Time }) {
-    const [overlayVisible, setOverlayVisible] = useState(false);
-    const [currentProject, setCurrentProject] = useState(null);
+function ProjectDialog({ project, onClose }) {
+  const { lang, t } = useLang();
+  const ref = useRef(null);
+  const text = project[lang];
 
-    const textColor = Time === 'day' ? 'black' : 'white';
-    const boxColor = Time === 'day' ? 'white' : 'rgb(40, 44, 52)';
-
-    const handleOverlayOpen = (project) => {
-        setCurrentProject(project);
-        setOverlayVisible(true);
-        document.body.style.overflow = "hidden"; // Désactiver le scroll sur le body
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog.showModal && !dialog.open) dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
     };
-    
-    const handleOverlayClose = () => {
-        setOverlayVisible(false);
-        setCurrentProject(null);
-        document.body.style.overflow = "auto"; // Réactiver le scroll sur le body
-    };
-    
+  }, []);
 
-    return (
-        <Box className="timeline-container" 
-        sx={{
-            margin: '0 auto',
-            width: '80%',
-            '@media (max-width: 425px)': {
-                width: '95%',
-              },
-            }}>
-            <Typography variant="h3" align="center" sx={{ color: textColor, marginBottom: '3rem', fontSize: 'calc(1.3rem + 1.6vw)' }} >
-                PROJETS
-                <hr className="hr projet-hr" style={{ width: '120px' }} />
-            </Typography>
-            <div className="grid-container">
-                {Projet.projects.map((item, index) => (
-                    <div
-                        key={index}
-                        onClick={() => handleOverlayOpen(item)}
-                        style={{
-                            borderRadius: '8px',
-                            backgroundColor: "#282c34",
-                            boxShadow: "0px 0px 7px 0px rgb(40 44 52)",
-                            cursor: 'pointer'
-                        }}
-                    >
-                        <CardMedia
-                            component="img"
-                            className="project-image"
-                            image={item.information.src}
-                            alt={item.information.title}
-                            sx={{ height: '200px', borderRadius: '8px  8px 0px 0px' }}
-                        />
-                        <Typography
-                            className='project-text'
-                            variant="h6"
-                            gutterBottom
-                            style={{
-                                borderTop: '2px solid #ccc',
-                                paddingTop: '0.5rem',
-                                color: 'white',
-                                padding: '1rem'
-                            }}
-                        >
-                            {item.information.title}
-                        </Typography>
-                    </div>
-                ))}
-            </div>
+  return (
+    <dialog
+      ref={ref}
+      className="project-dialog"
+      aria-labelledby="project-title"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === ref.current) ref.current.close();
+      }}
+    >
+      <div className="project-dialog-body">
+        <div className="project-dialog-head">
+          <h3 id="project-title">{text.title}</h3>
+          <button type="button" aria-label={t.close} onClick={() => ref.current.close()}>
+            <FontAwesomeIcon icon={faXmark} size="xl" />
+          </button>
+        </div>
+        <img className="project-dialog-cover" src={project.cover} alt="" />
+        <p className="project-dialog-summary">{text.summary}</p>
+        <ul>
+          {text.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        {text.images.length > 0 && (
+          <div className="project-dialog-images">
+            {text.images.map(([src, caption]) => (
+              <figure key={src}>
+                <img src={src} alt={caption} loading="lazy" />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        {text.note && <p className="project-dialog-note">{text.note}</p>}
+        <dl>
+          <dt>{t.context}</dt>
+          <dd>{text.context}</dd>
+          <dt>{t.date}</dt>
+          <dd>{text.date}</dd>
+          <dt>{t.tech}</dt>
+          <dd>{project.tech}</dd>
+        </dl>
+        {project.link && (
+          <a className="project-dialog-link" href={project.link[1]} target="_blank" rel="noopener noreferrer">
+            <FontAwesomeIcon icon={project.link[0] === 'github' ? faGithub : faGlobe} size="lg" />
+            <span>{project.link[1].replace('https://', '').split('?')[0]}</span>
+          </a>
+        )}
+      </div>
+    </dialog>
+  );
+}
 
-            {/* Overlay */}
-            {overlayVisible && (
-                <div className="overlay">
-                    <div className="overlay-content" style={{ backgroundColor: boxColor}}>
-                        <div className='overlay-head'>
-                        <button className="close-button" onClick={handleOverlayClose} style={{ color: textColor }}>
-                            <FontAwesomeIcon icon={faXmark} />
-                        </button>
-                        <Typography variant="h4" className='overlayText' gutterBottom sx={{ marginBottom: '0px'}}>
-                            {currentProject.information.title}
-                        </Typography>
-                        </div>
-                        <img
-                            src={currentProject.information.src}
-                            alt={currentProject.information.title}
-                            style={{ maxWidth: '95%', borderRadius: '8px', boxShadow: 'rgb(40, 44, 52) 0px 0px 7px 0px', marginBottom: '15px', marginTop: '5px'}}
-                        />
-                        <div className='globalInf'>
-                        <div className='info cadre'>
-                            <p style={{ color: textColor, minWidth: '125px'}}>Cadre : </p>
-                            <Typography  variant="h6"
-                                gutterBottom
-                                style={{
-                                    color: textColor,
-                                    fontSize: '1.2rem',
-                                    marginBottom: '0px',
-                                    textAlign: 'left',
-                                }}>
-                                {currentProject.information.cadre}
-                            </Typography>
-                        </div>                        
-                        <div className='info date'>
-                            <p style={{ color: textColor, minWidth: '125px'}}>Date : </p>
-                            <Typography  variant="h6"
-                                gutterBottom
-                                style={{
-                                    color: textColor,
-                                    fontSize: '1.2rem',
-                                    marginBottom: '0px',
-                                    textAlign: 'left',
-                                }}>
-                                {currentProject.information.date}
-                            </Typography>
-                        </div>
-                        <div className='info part'>
-                            <p style={{ color: textColor, minWidth: '125px'}}>Participant : </p>
-                            <Typography  variant="h6"
-                                gutterBottom
-                                style={{
-                                    color: textColor,
-                                    fontSize: '1.2rem',
-                                    marginBottom: '0px',
-                                    textAlign: 'left',
-                                }}>
-                                {currentProject.information.participant}
-                            </Typography>
-                        </div>
-                        <div className='info tek'>
-                            <p style={{ color: textColor, minWidth: '125px'}}>Technologies utilisés : </p>
-                            <Typography  variant="h6"
-                                gutterBottom
-                                style={{
-                                    color: textColor,
-                                    fontSize: '1.2rem',
-                                    marginBottom: '0px',
-                                    textAlign: 'left',
-                                    maxWidth: '330px'
-                                }}>
-                                {currentProject.information.technologie}
-                            </Typography>
-                        </div>
-                        </div>
-                        <hr />
-                        <div className='info desc'>
-                            <p style={{ color: textColor, minWidth: '125px'}}>Description : </p>
-                            <Typography  variant="h6"
-                                gutterBottom
-                                className='desc-text'
-                                style={{
-                                    color: textColor,
-                                    fontSize: '1.2rem',
-                                    marginBottom: '0px',
-                                    width: '100%',
-                                    textAlign: 'left',
-                                }}>
-                                    {currentProject.description.text.split('\n').map((line, index) => (
-                                        <span key={index}>
-                                            {line}
-                                            <br />
-                                        </span>
-                                    ))}
-                            </Typography>
-                        </div>
-                        <hr />
-                        <div className='info-icon'>
-                        {currentProject.links?.GitHub && (
-                            <a className="p-ico footer" href={currentProject.links.GitHub} target="_blank" rel="noopener noreferrer">
-                                <FontAwesomeIcon icon={faGithub} size="3x" />
-                                <span>GitHub</span>
-                            </a>
-                        )}
-                        {currentProject.links?.Webs && (
-                            <a className="p-ico footer" href={currentProject.links.Webs} target="_blank" rel="noopener noreferrer">
-                                <FontAwesomeIcon icon={faGlobe} size="3x" />
-                                <span>Web</span>
-                            </a>
-                        )}
-                        </div>
-                    </div>
-                </div>
-            )}
+function Project() {
+  const { lang, t } = useLang();
+  const [selected, setSelected] = useState(null);
 
-        </Box>
-    );
+  return (
+    <div className="container-wide">
+      <Title>{t.nav.project}</Title>
+      <div className="project-grid">
+        {projects.map((project, index) => {
+          const text = project[lang];
+          return (
+            <button
+              type="button"
+              key={project.id}
+              className={index === 0 ? 'project-card featured' : 'project-card'}
+              onClick={() => setSelected(project)}
+            >
+              <img src={project.cover} alt="" loading="lazy" />
+              <span className="project-card-text">
+                <span className="project-card-title">{text.title}</span>
+                <span className="project-card-meta">
+                  {text.context} · {text.date}
+                </span>
+                <span className="project-card-summary">{text.summary}</span>
+                <span className="project-card-more">{t.open}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {selected && <ProjectDialog project={selected} onClose={() => setSelected(null)} />}
+    </div>
+  );
 }
 
 export default Project;
