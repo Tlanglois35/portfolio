@@ -6,7 +6,6 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/thomas-langlois-ba904b226/',
   github: 'https://github.com/Tlanglois35',
   email: 'thomas.langlois35@gmail.com',
-  phone: '+33 6 18 72 67 96',
 };
 
 // Ordre des sections, utilisé par le menu et par la page

@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEnvelope, faPhone, faLocationDot } from '@fortawesome/free-solid-svg-icons';
+import { faEnvelope, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { ReactComponent as Logo } from './icon.svg';
 import Title from './Title';
 import IconLinks from './IconLinks';
@@ -19,10 +19,6 @@ function Footer() {
             <li>
               <FontAwesomeIcon icon={faEnvelope} size="2x" fixedWidth />
               <a href={`mailto:${links.email}`}>{links.email}</a>
-            </li>
-            <li>
-              <FontAwesomeIcon icon={faPhone} size="2x" fixedWidth />
-              <a href={`tel:${links.phone.replace(/ /g, '')}`}>{links.phone}</a>
             </li>
             <li>
               <FontAwesomeIcon icon={faLocationDot} size="2x" fixedWidth />
